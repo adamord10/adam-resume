@@ -28,7 +28,8 @@ export type Entry = {
   org: string
   role: string
   start: string // "YYYY-MM"
-  end: string | null // null = present
+  end: string | null // inclusive through the last day of the month, null = present
+  endExpected?: boolean
   dateLabel?: string // display override, e.g. "2020 – 2022" when months are fuzzy
   lane: Lane
   summary: string // one-liner shown on the timeline bar / mobile tab

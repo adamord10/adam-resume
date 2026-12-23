@@ -53,4 +53,36 @@ test('resume page renders with education and additional sections', async ({ page
   await expect(page.getByRole('heading', { name: 'Experience' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Additional' })).toBeVisible()
   await expect(page.getByText('Solo Stove')).toBeVisible()
+  await expect(page.getByText('Sep 2025 – Dec 2026')).toBeVisible()
+  await expect(page.getByText('Sep 2026 – Apr 30, 2027 (expected)')).toBeVisible()
+})
+
+test('timeline explains its scale and preserves expected dates on mobile', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const timeline = page.getByRole('navigation', { name: 'Career timeline' })
+  const openai = page.getByRole('button', { name: /OpenAI Student Collective/ })
+  for (const width of [701, 820, 1024]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(timeline).toHaveAccessibleDescription(/compressed.*2025 and 2026/)
+    await expect(timeline.getByText('2027', { exact: true })).toBeVisible()
+    await expect(openai).toContainText('Sep 2026 – Apr 30, 2027 (expected)')
+    const boxes = await timeline.getByRole('button').evaluateAll((buttons) =>
+      buttons.map((b) => b.getBoundingClientRect().toJSON())
+    )
+    for (const [i, a] of boxes.entries()) {
+      expect(a.left).toBeGreaterThanOrEqual(0)
+      expect(a.right).toBeLessThanOrEqual(width)
+      for (const b of boxes.slice(i + 1)) {
+        expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true)
+      }
+    }
+  }
+  await page.setViewportSize({ width: 375, height: 812 })
+  await expect(timeline).toBeHidden()
+  await openai.click()
+  await expect(page).toHaveURL(/#openai$/)
+  await expect(page.getByRole('article')).toContainText('Apr 30, 2027 (expected) · 8 mos planned')
+  await page.getByRole('button', { name: /Halverson/ }).click()
+  await expect(page.getByRole('article')).toContainText('Sep 2025 – Dec 2026')
 })

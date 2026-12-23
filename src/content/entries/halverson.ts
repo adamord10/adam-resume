@@ -5,7 +5,7 @@ export const halverson: Entry = {
   org: 'Dr. Jared Halverson TA',
   role: 'Teaching Assistant',
   start: '2025-09',
-  end: null,
+  end: '2026-12',
   lane: 'impact',
   location: 'Brigham Young University',
   logo: '/logos/byu.png',

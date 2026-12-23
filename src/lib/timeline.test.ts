@@ -1,7 +1,12 @@
 import { expect, test } from 'vitest'
+import { entries } from '../content/entries'
+import { halverson } from '../content/entries/halverson'
+import { openai } from '../content/entries/openai'
 import type { Entry } from '../content/types'
 import {
   buildScale,
+  CARD_W,
+  formatDateRange,
   formatDuration,
   formatYm,
   layoutTimelineLane,
@@ -33,27 +38,64 @@ test('scalePos maps the range ends to 0 and 100', () => {
   expect(scalePos(monthIndex('2020-12') + 1, s)).toBe(100)
 })
 
-test('years with more event starts take proportionally more axis width', () => {
+test('additional roles do not distort the calendar within a segment', () => {
   const items = [
     entry({ slug: 'a', start: '2020-01', end: '2020-12' }),
     entry({ slug: 'b', start: '2021-01', end: '2021-12' }),
     entry({ slug: 'c', start: '2021-01', end: '2021-12' }),
   ]
   const s = buildScale(items, '2026-08')
-  // 1 start in 2020 vs 2 starts in 2021 → the 2021 boundary sits at one third
-  expect(scalePos(monthIndex('2021-01'), s)).toBeCloseTo(100 / 3)
+  expect(scalePos(monthIndex('2021-01'), s)).toBeCloseTo(50)
 })
 
-test('pass-through years collapse to almost nothing', () => {
-  const items = [
-    entry({ slug: 'long', start: '2020-01', end: '2022-12' }),
-    entry({ slug: 'next', start: '2023-01', end: '2023-12' }),
-  ]
-  const s = buildScale(items, '2026-08')
-  // 2021 and 2022 have no starts — together they get a sliver of the axis
-  const width2021to2023 =
-    scalePos(monthIndex('2023-01'), s) - scalePos(monthIndex('2021-01'), s)
-  expect(width2021to2023).toBeLessThan(15)
+test('the scale expands in 2025 and 2026 and stays uniform through April 2027', () => {
+  const s = buildScale(entries, '2026-12')
+  const pos = (ym: string) => scalePos(monthIndex(ym), s)
+  const ticks = scaleTicks(s)
+  expect(ticks.map((t) => t.label)).toEqual(['2020', '2023', '2025', '2026', '2027'])
+  expect(ticks.filter((t) => t.scaleChange).map((t) => t.label)).toEqual(['2025', '2026'])
+  for (const tick of ticks) expect(tick.left).toBe(pos(`${tick.label}-01`))
+  expect(pos('2025-01')).toBeLessThan(20)
+  expect(pos('2026-01') - pos('2025-01')).toBeGreaterThan(15)
+  expect(100 - pos('2026-01')).toBeGreaterThan(60)
+  expect(pos('2026-05') - pos('2026-01')).toBeCloseTo(100 - pos('2027-01'))
+  for (let m = s.minM; m < s.endM; m++) {
+    expect(scalePos(m + 1, s)).toBeGreaterThan(scalePos(m, s))
+  }
+})
+
+test('inclusive end months distinguish planned and completed roles', () => {
+  const now = '2026-12'
+  expect(formatDateRange(halverson)).toBe('Sep 2025 – Dec 2026')
+  expect(formatDateRange(openai)).toBe('Sep 2026 – Apr 30, 2027 (expected)')
+  expect(formatDuration(openai.start, openai.end, now)).toBe('8 mos')
+  expect(buildScale(entries, now).endM).toBe(monthIndex('2027-05'))
+  expect(formatDateRange(entry({ end: null }))).toBe('Jan 2020 – present')
+})
+
+test('both lanes align to month boundaries and leave room for cards and connectors', () => {
+  const now = '2026-12'
+  const s = buildScale(entries, now)
+  for (const lane of ['work', 'impact'] as const) {
+    const layout = layoutTimelineLane(entries, lane, s, now, CARD_W)
+    for (const [i, a] of layout.entries()) {
+      expect(a.blockLeft).toBeCloseTo(scalePos(monthIndex(a.entry.start), s))
+      expect(a.blockLeft + a.blockWidth).toBeCloseTo(scalePos(monthIndex(a.entry.end ?? now) + 1, s))
+      expect(a.cardLeft).toBeGreaterThanOrEqual(0)
+      expect(a.cardLeft + CARD_W).toBeLessThanOrEqual(100)
+      for (const b of layout.slice(i + 1)) {
+        expect(a.cardLeft).toBeLessThan(b.cardLeft)
+        if (a.cardRow === b.cardRow) expect(a.cardLeft + CARD_W).toBeLessThan(b.cardLeft)
+        if (a.blockRow === b.blockRow) expect(a.blockLeft + a.blockWidth).toBeLessThanOrEqual(b.blockLeft)
+      }
+      if (a.cardRow > 0) {
+        const x = a.cardLeft + CARD_W / 2
+        for (const b of layout.filter((b) => b.cardRow === 0)) {
+          expect(x < b.cardLeft || x > b.cardLeft + CARD_W).toBe(true)
+        }
+      }
+    }
+  }
 })
 
 test('scaleTicks skips labels for pass-through years', () => {

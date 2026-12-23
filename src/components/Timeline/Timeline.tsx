@@ -1,10 +1,11 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { Entry } from '@/content/types'
 import {
   buildScale,
-  formatYm,
+  CARD_W,
+  formatDateRange,
   layoutTimelineLane,
   scaleTicks,
   type TimelineEntryLayout,
@@ -15,9 +16,7 @@ import styles from './Timeline.module.css'
 const BLOCK_H = 7 // px height of an axis span block
 const BLOCK_GAP = 3 // px between stacked block rows
 const CONN_GAP = 14 // px of clear connector between blocks and the first card row
-const CARD_H = 74 // px card height
-const CARD_ROW_H = 86 // px per stacked card row
-const CARD_W = 21 // percent card width
+const CARD_ROW_H = 96 // px per stacked card row, including wrapped expected dates
 
 type Props = {
   entries: Entry[]
@@ -31,6 +30,8 @@ export default function Timeline({ entries, nowYm, selectedSlug, onSelect }: Pro
   const work = layoutTimelineLane(entries, 'work', scale, nowYm, CARD_W)
   const impact = layoutTimelineLane(entries, 'impact', scale, nowYm, CARD_W)
   const ticks = scaleTicks(scale)
+  const scaleChanges = ticks.filter((t) => t.scaleChange).map((t) => t.label)
+  const scaleNoteId = useId()
   const containerRef = useRef<HTMLElement>(null)
 
   // Once the draw-in has played, freeze it so display:none/block toggles
@@ -77,15 +78,16 @@ export default function Timeline({ entries, nowYm, selectedSlug, onSelect }: Pro
           {lane.map((l, i) => {
             const cardOffset = blocksH + CONN_GAP + l.cardRow * CARD_ROW_H
             const cardCx = l.cardLeft + CARD_W / 2
-            const axisY = side === 'above' ? height : 0
+            const blockEdge = l.blockRow * (BLOCK_H + BLOCK_GAP) + BLOCK_H
+            const barY = side === 'above' ? height - blockEdge : blockEdge
+            const turn = blocksH + CONN_GAP
+            const turnY = side === 'above' ? height - turn : turn
             const cardEdgeY = side === 'above' ? height - cardOffset : cardOffset
             return (
-              <line
+              <polyline
                 key={l.entry.slug}
-                x1={l.center}
-                y1={axisY}
-                x2={cardCx}
-                y2={cardEdgeY}
+                points={`${l.center},${barY} ${cardCx},${turnY} ${cardCx},${cardEdgeY}`}
+                fill="none"
                 pathLength={1}
                 className={styles.connLine}
                 style={{ animationDelay: `${1.1 + i * 0.12}s` }}
@@ -95,8 +97,7 @@ export default function Timeline({ entries, nowYm, selectedSlug, onSelect }: Pro
         </svg>
         {lane.map((l, i) => {
           const isSelected = selectedSlug === l.entry.slug
-          const dates =
-            l.entry.dateLabel ?? `${formatYm(l.entry.start)} – ${formatYm(l.entry.end)}`
+          const dates = l.entry.dateLabel ?? formatDateRange(l.entry)
           const cardOffset = blocksH + CONN_GAP + l.cardRow * CARD_ROW_H
           return (
             <div key={l.entry.slug}>
@@ -126,7 +127,7 @@ export default function Timeline({ entries, nowYm, selectedSlug, onSelect }: Pro
                 <span className={styles.cardText}>
                   <span className={styles.cardOrg}>{l.entry.org}</span>
                   <span className={styles.cardRole}>{l.entry.role}</span>
-                  <span className={styles.cardMeta}>{dates}</span>
+                  <span className={styles.cardDates}>{dates}</span>
                   {l.entry.location ? (
                     <span className={styles.cardMeta}>{l.entry.location}</span>
                   ) : null}
@@ -145,15 +146,27 @@ export default function Timeline({ entries, nowYm, selectedSlug, onSelect }: Pro
       className={`${styles.timeline} ${drawn ? styles.drawn : ''}`}
       onKeyDown={onKeyDown}
       aria-label="Career timeline"
+      aria-describedby={scaleChanges.length ? scaleNoteId : undefined}
     >
-      <div className={styles.laneLabel} aria-hidden="true">
-        work
+      <div className={styles.heading}>
+        <span className={styles.laneLabel} aria-hidden="true">
+          work
+        </span>
+        {scaleChanges.length ? (
+          <span className={styles.scaleNote} id={scaleNoteId}>
+            Earlier years compressed. Scale expands in {scaleChanges.join(' and ')}.
+          </span>
+        ) : null}
       </div>
       {renderLane(work, 'above')}
       <div className={styles.axisWrap} aria-hidden="true">
         <div className={styles.axis} />
         {ticks.map((t) => (
-          <span key={t.label} className={styles.tick} style={{ left: `${t.left}%` }}>
+          <span
+            key={t.label}
+            className={`${styles.tick} ${t.scaleChange ? styles.scaleChange : ''}`}
+            style={{ left: `${t.left}%` }}
+          >
             {t.label}
           </span>
         ))}
