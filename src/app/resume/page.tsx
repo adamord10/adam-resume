@@ -3,7 +3,7 @@ import { background } from '@/content/background'
 import { entries } from '@/content/entries'
 import { profile } from '@/content/profile'
 import type { Lane } from '@/content/types'
-import { formatYm, monthIndex } from '@/lib/timeline'
+import { formatDateRange, monthIndex } from '@/lib/timeline'
 import PrintButton from './PrintButton'
 import styles from './resume.module.css'
 
@@ -25,9 +25,7 @@ export default function ResumePage() {
         <div key={e.slug} className={styles.item}>
           <div className={styles.itemHead}>
             <strong>{e.role}</strong>
-            <span className={styles.dates}>
-              {formatYm(e.start)} – {formatYm(e.end)}
-            </span>
+            <span className={styles.dates}>{formatDateRange(e)}</span>
           </div>
           <div className={styles.org}>
             {e.org}

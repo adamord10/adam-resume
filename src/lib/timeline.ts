@@ -18,6 +18,16 @@ export function formatYm(ym: string | null): string {
   return `${MONTHS[Number(m) - 1]} ${y}`
 }
 
+export function formatDateRange({ start, end, endExpected }: Entry): string {
+  let until = formatYm(end)
+  if (end && endExpected) {
+    const [year, month] = end.split('-').map(Number)
+    const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate()
+    until = `${MONTHS[month - 1]} ${lastDay}, ${year} (expected)`
+  }
+  return `${formatYm(start)} – ${until}`
+}
+
 export function formatDuration(start: string, end: string | null, nowYm: string): string {
   const months = monthIndex(end ?? nowYm) - monthIndex(start) + 1
   const yrs = Math.floor(months / 12)
@@ -27,66 +37,52 @@ export function formatDuration(start: string, end: string | null, nowYm: string)
   return [y, m].filter(Boolean).join(' ') || '1 mo'
 }
 
-// --- Density-weighted axis -------------------------------------------------
-// Each calendar year's width on the axis is proportional to how many entries
-// START in it, so busy years stretch. Years where nothing begins (an entry
-// merely passes through, or nothing happens at all) collapse to a sliver and
-// lose their tick label.
+// Equal months within each segment. The scale changes at calendar boundaries,
+// so adding another role never moves the other roles within a fixed range.
+const TRANSITION_YEAR = 2025
+const RECENT_YEAR = 2026
 
 export type Scale = {
   minM: number
   endM: number // exclusive right edge (month index)
-  y0: number
-  weights: number[] // one per year from y0
-  cum: number[] // cumulative raw offsets; cum[i] = offset at start of year y0+i
+  tickYears: number[]
 }
-
-const PASS_THROUGH_YEAR_WEIGHT = 0.12
 
 export function buildScale(entries: Entry[], nowYm: string): Scale {
   const starts = entries.map((e) => monthIndex(e.start))
   const ends = entries.map((e) => monthIndex(e.end ?? nowYm))
   const minM = Math.min(...starts)
   const endM = Math.max(...ends) + 1
-  const y0 = Math.floor(minM / 12)
-  const y1 = Math.floor((endM - 1) / 12)
-  const weights: number[] = []
-  for (let y = y0; y <= y1; y++) {
-    const yStart = y * 12
-    const yEnd = yStart + 11
-    let count = 0
-    for (const s of starts) {
-      if (s >= yStart && s <= yEnd) count++
-    }
-    weights.push(Math.max(count, PASS_THROUGH_YEAR_WEIGHT))
-  }
-  const cum: number[] = [0]
-  for (const w of weights) cum.push(cum[cum.length - 1] + w)
-  return { minM, endM, y0, weights, cum }
+  const years = new Set(starts.map((m) => Math.floor(m / 12)))
+  years.add(TRANSITION_YEAR).add(RECENT_YEAR).add(Math.floor((endM - 1) / 12))
+  const tickYears = [...years]
+    .filter((y) => y * 12 >= minM && y * 12 < endM)
+    .sort((a, b) => a - b)
+  return { minM, endM, tickYears }
 }
 
-function rawPos(m: number, s: Scale): number {
-  const yi = Math.min(Math.max(Math.floor(m / 12) - s.y0, 0), s.weights.length - 1)
-  const frac = (m - (s.y0 + yi) * 12) / 12
-  return s.cum[yi] + s.weights[yi] * frac
+// Measure from Jan 2025 in units of 1, 6 and 16 per month respectively.
+function rawPos(m: number): number {
+  const transition = TRANSITION_YEAR * 12
+  const recent = RECENT_YEAR * 12
+  if (m < transition) return m - transition
+  if (m < recent) return (m - transition) * 6
+  return (recent - transition) * 6 + (m - recent) * 16
 }
 
 export function scalePos(m: number, s: Scale): number {
-  const a = rawPos(s.minM, s)
-  const b = rawPos(s.endM, s)
+  const a = rawPos(s.minM)
+  const b = rawPos(s.endM)
   if (b === a) return 0
-  return ((rawPos(m, s) - a) / (b - a)) * 100
+  return ((rawPos(m) - a) / (b - a)) * 100
 }
 
-export function scaleTicks(s: Scale): { label: string; left: number }[] {
-  const ticks: { label: string; left: number }[] = []
-  for (let y = s.y0; y * 12 < s.endM; y++) {
-    // pass-through years keep no label — the axis reads straight across them
-    if (y * 12 >= s.minM && s.weights[y - s.y0] >= 0.5) {
-      ticks.push({ label: String(y), left: scalePos(y * 12, s) })
-    }
-  }
-  return ticks
+export function scaleTicks(s: Scale) {
+  return s.tickYears.map((year) => ({
+    label: String(year),
+    left: scalePos(year * 12, s),
+    scaleChange: year * 12 > s.minM && (year === TRANSITION_YEAR || year === RECENT_YEAR),
+  }))
 }
 
 // --- Lane layout: axis blocks + connector + info cards ---------------------
@@ -101,6 +97,7 @@ export type TimelineEntryLayout = {
   cardRow: number // 0 = closest to the axis
 }
 
+export const CARD_W = 28 // percent of lane width
 const MIN_BLOCK_W = 0.8
 const BLOCK_ROW_GAP = 0 // blocks may touch end-to-start on one row
 const CARD_GAP = 1.5
@@ -164,14 +161,16 @@ export function layoutTimelineLane(
     return partial.map((p, i) => ({ ...p, cardLeft: single[i], cardRow: 0 }))
   }
 
-  // Fallback: at most two rows — alternate cards between them, then pack each
-  // row sideways independently.
+  // Stagger the second row above the gaps in the first. Its connectors
+  // can then run vertically between cards before turning toward the bars.
   const evenIdx = partial.map((_, i) => i).filter((i) => i % 2 === 0)
   const oddIdx = partial.map((_, i) => i).filter((i) => i % 2 === 1)
   const lefts: number[] = new Array(partial.length)
   for (const idx of [evenIdx, oddIdx]) {
-    const packed =
-      packSingleRow(idx.map((i) => desired[i]), cardW) ?? idx.map((i) => desired[i])
+    const targets = idx.map((i) =>
+      i % 2 === 1 && i + 1 < partial.length ? (lefts[i - 1] + lefts[i + 1]) / 2 : desired[i]
+    )
+    const packed = packSingleRow(targets, cardW) ?? targets
     idx.forEach((i, k) => {
       lefts[i] = packed[k]
     })

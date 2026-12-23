@@ -1,5 +1,5 @@
 import type { Entry } from '@/content/types'
-import { formatDuration, formatYm } from '@/lib/timeline'
+import { formatDateRange, formatDuration } from '@/lib/timeline'
 import Logo from '../Logo/Logo'
 import styles from './EntryDetail.module.css'
 
@@ -17,8 +17,9 @@ export default function EntryDetail({ entry, nowYm }: { entry: Entry; nowYm: str
           {entry.employment ? ` · ${entry.employment}` : ''}
         </p>
         <p className={styles.meta}>
-          {entry.dateLabel ?? `${formatYm(entry.start)} – ${formatYm(entry.end)}`} ·{' '}
+          {entry.dateLabel ?? formatDateRange(entry)} ·{' '}
           {formatDuration(entry.start, entry.end, nowYm)}
+          {entry.endExpected ? ' planned' : ''}
           {entry.location ? ` · ${entry.location}` : ''}
         </p>
       </header>

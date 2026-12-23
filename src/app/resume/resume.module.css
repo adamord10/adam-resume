@@ -48,13 +48,13 @@
 
 .itemHead {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.15rem 1rem;
 }
 
 .dates {
   color: var(--gray);
-  white-space: nowrap;
 }
 
 .org {
