@@ -36,6 +36,17 @@ export default function ResumePage() {
               {p}
             </p>
           ))}
+          {e.sections?.filter((s) => s.showOnResume).map((s, i) => (
+            <ul key={i} className={styles.bullets}>
+              {s.items.map((item, j) => (
+                <li key={j}>
+                  {item.title ? <strong>{item.title}</strong> : null}
+                  {item.title && item.text ? ' — ' : ''}
+                  {item.text}
+                </li>
+              ))}
+            </ul>
+          ))}
           {e.metrics?.length ? (
             <p className={styles.inlineMetrics}>
               {e.metrics.map((m) => `${m.label}: ${m.value}`).join(' · ')}
