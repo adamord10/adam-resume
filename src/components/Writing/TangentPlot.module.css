@@ -1,0 +1,36 @@
+.plot {
+  max-width: 28rem;
+  margin: 2rem auto;
+  font: 0.9rem/1.5 var(--font-mono), monospace;
+  break-inside: avoid;
+}
+
+.plot svg {
+  display: block;
+  width: 100%;
+  margin: 0.75rem 0;
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.slope {
+  color: var(--accent);
+}
+
+.row input {
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.row span:first-child {
+  min-width: 8ch;
+}

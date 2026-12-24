@@ -16,6 +16,7 @@ const paletteItems: PaletteItem[] = entries.map((e) => ({
   label: e.org,
   sub: `${e.role} · ${e.lane}`,
 }))
+paletteItems.push({ slug: 'writing', label: 'Writing', sub: 'Essays · Notes & Explorations' })
 
 export default function PortfolioApp({ nowYm }: { nowYm: string }) {
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
@@ -31,6 +32,10 @@ export default function PortfolioApp({ nowYm }: { nowYm: string }) {
   }, [])
 
   const select = (slug: string) => {
+    if (slug === 'writing') {
+      window.location.assign('/writing')
+      return
+    }
     setSelectedSlug(slug)
     // pushState so Back/Forward walk through selections (hashchange syncs state)
     history.pushState(null, '', `#${slug}`)
@@ -47,7 +52,10 @@ export default function PortfolioApp({ nowYm }: { nowYm: string }) {
     <main className={styles.main}>
       <CommandPalette items={paletteItems} onSelect={select} />
       <header className={styles.hero}>
-        <h1 className={styles.name}>{profile.name}</h1>
+        <div className={styles.nameRow}>
+          <h1 className={styles.name}>{profile.name}</h1>
+          <a href="/writing">Writing <span aria-hidden="true">→</span></a>
+        </div>
         <p className={styles.contactLine}>
           {profile.location} · <a href={`mailto:${profile.email}`}>{profile.email}</a> ·{' '}
           <a href={profile.phoneHref}>{profile.phone}</a>

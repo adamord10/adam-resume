@@ -9,10 +9,39 @@ export const openai: Entry = {
   endExpected: true,
   lane: 'work',
   location: 'Provo, UT',
+  logo: '/logos/openai.jpg',
   summary: 'Campus Lead',
-  story: [
-    'I planned, promoted, and ran an AI workshop at BYU that drew 250+ students, making it the Student Collective’s largest U.S. workshop at the time. I also led build nights with Leland and an ideation hackathon for San Francisco startup Daentra. The hackathon offered $3,000 in cash prizes.',
-    'OpenAI selected me as BYU’s Campus Lead after an interview. While preparing campus events, I discussed AI policy, implementation, and organizational risks with OpenAI staff and BYU faculty.',
+  story: [],
+  sections: [
+    {
+      showOnResume: true,
+      items: [
+        {
+          text: "Planned, promoted, and ran the workshop that drew over 250 students, making it the Student Collective's largest U.S. workshop of the year.",
+        },
+        {
+          text: 'Led build nights with Leland and an ideation hackathon for San Francisco startup Daentra.',
+        },
+        {
+          text: "OpenAI selected me as BYU's Campus Lead after interviews. While preparing campus events, I discussed AI policy, implementation, and organizational risks with OpenAI staff and BYU faculty.",
+        },
+      ],
+    },
   ],
-  links: [{ label: 'Daentra hackathon at BYU', url: 'https://luma.com/kaiqp0a5' }],
+  media: [
+    {
+      src: '/media/openai3.webp',
+      alt: 'Students with laptops fill a BYU lecture hall for the OpenAI Student Collective workshop',
+    },
+    {
+      src: '/media/openai1.webp',
+      alt: 'Workshop attendees gather beneath international flags in the atrium',
+      short: true,
+    },
+    {
+      src: '/media/openai2.webp',
+      alt: 'A presenter speaks to students beneath a projected software demo',
+      short: true,
+    },
+  ],
 }

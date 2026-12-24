@@ -1,0 +1,316 @@
+.page {
+  --serif: Georgia, 'Times New Roman', serif;
+  max-width: 49rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 5rem;
+  overflow-wrap: anywhere;
+}
+
+.page a {
+  text-underline-offset: 0.2em;
+}
+
+.nav {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(0.75rem, 4vw, 1.75rem);
+  font-size: 0.8rem;
+}
+
+.nav a,
+.back {
+  text-decoration: none;
+}
+
+.nav .name {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: bold;
+  margin-right: auto;
+}
+
+.nav a:hover,
+.back:hover {
+  text-decoration: underline;
+}
+
+.intro {
+  position: relative;
+  padding-block: 4.5rem 3rem;
+}
+
+.intro:has(+ .filters) {
+  padding-bottom: 1.25rem;
+}
+
+.page h1,
+.entry h3 {
+  font-family: var(--serif);
+  font-weight: 500;
+  text-wrap: balance;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.intro h1 {
+  font-size: clamp(3rem, 8vw, 4.5rem);
+}
+
+.intro p {
+  margin-top: 0.85rem;
+  color: var(--gray);
+  font: 1.2rem/1.5 var(--serif);
+}
+
+.mark {
+  position: absolute;
+  width: 24%;
+  top: 4rem;
+  right: 0;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.filters button {
+  cursor: pointer;
+  color: var(--gray);
+  background: none;
+  border: none;
+  padding-block: 0.5rem;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.filters button[aria-pressed="true"],
+.filters button:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+.section {
+  border-top: 1px solid var(--line);
+  padding: 1.65rem 0 2.75rem;
+}
+
+.section h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: clamp(1rem, 2.5vw, 1.15rem);
+  letter-spacing: -0.03em;
+}
+
+.section h2::before {
+  content: '';
+  width: 0.42rem;
+  height: 0.42rem;
+  background: var(--accent);
+}
+
+.empty {
+  margin-top: 0.85rem;
+  color: var(--gray);
+  font: italic 1.1rem/1.6 var(--serif);
+}
+
+.section ul {
+  list-style: none;
+}
+
+.section li + li {
+  border-top: 1px solid var(--line);
+}
+
+.entry {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  padding-block: 1.6rem;
+}
+
+.entry h3 {
+  font-size: clamp(1.55rem, 4vw, 1.95rem);
+  margin: 0.45rem 0;
+  letter-spacing: -0.02em;
+}
+
+.entry:hover h3 {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.entry p {
+  font: 1.125rem/1.5 var(--serif);
+  color: var(--gray);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1rem;
+  color: var(--gray);
+  font-size: 0.75rem;
+}
+
+.meta strong {
+  color: var(--accent);
+}
+
+.meta time {
+  margin-left: auto;
+}
+
+.article {
+  max-width: 41rem;
+  margin: 3.5rem auto 0;
+}
+
+.back {
+  font-size: 0.82rem;
+}
+
+.article h1 {
+  margin: 1.5rem 0;
+  font-size: clamp(2.25rem, 6vw, 3.35rem);
+}
+
+.article header {
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.article footer {
+  border-top: 1px solid var(--line);
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+}
+
+.prose {
+  margin-top: 2rem;
+  font: clamp(1.125rem, 2.5vw, 1.25rem)/1.7 var(--serif);
+}
+
+.prose > * + *,
+.prose blockquote > * + * {
+  margin-top: 1.25em;
+}
+
+.prose :is(h2, h3, h4) {
+  margin-top: 1.85em;
+  line-height: 1.25;
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose :is(ul, ol) {
+  padding-left: 1.4em;
+}
+
+.prose li + li {
+  margin-top: 0.35em;
+}
+
+.prose li::marker {
+  color: var(--accent);
+}
+
+.prose blockquote {
+  border-left: 2px solid var(--accent);
+  padding-left: 1.25em;
+  color: #444;
+}
+
+.prose hr {
+  margin-block: 2em;
+  border: none;
+  border-top: 1px solid var(--line);
+}
+
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.75em auto;
+}
+
+.prose code {
+  font: 0.8em/1.65 var(--font-mono), monospace;
+  background: #f5f6f5;
+  padding: 0.1em 0.3em;
+}
+
+.prose pre,
+.prose :global(.katex-display),
+.table {
+  overflow-x: auto;
+}
+
+.prose pre {
+  background: #f5f6f5;
+  padding: 1rem;
+  line-height: 1.4;
+}
+
+.prose pre code {
+  padding: 0;
+}
+
+.prose :global(.katex-display) {
+  padding-block: 0.25rem;
+}
+
+.prose :global(.katex) {
+  font-size: 1.08em;
+}
+
+.table table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.94em;
+  text-align: left;
+  overflow-wrap: normal;
+}
+
+.table :is(td, th) {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.table th {
+  border-color: var(--gray);
+}
+
+@media (max-width: 700px) {
+  .page {
+    padding-top: 1.75rem;
+  }
+
+  .intro {
+    padding-block: 3.5rem 2rem;
+  }
+
+  .intro p {
+    font-size: 1.12rem;
+  }
+
+  .mark {
+    top: 3.5rem;
+    max-width: 7rem;
+  }
+
+  .article {
+    margin-top: 2.5rem;
+  }
+}

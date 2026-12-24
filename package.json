@@ -3,15 +3,23 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "preview": "next dev --hostname 127.0.0.1",
+    "draft": "node scripts/draft.mjs",
     "build": "next build",
     "start": "next start",
     "test": "vitest run"
   },
   "dependencies": {
     "@vercel/analytics": "^1.5.0",
+    "katex": "^0.16.47",
     "next": "^15.4.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "react-markdown": "^10.1.0",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.54.0",

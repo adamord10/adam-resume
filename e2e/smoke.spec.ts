@@ -38,7 +38,8 @@ test('back button and clear control restore the about state', async ({ page }) =
 })
 
 test('command palette jumps to an entry', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#openai')
+  await expect(page.getByRole('article')).toBeVisible()
   await page.keyboard.press('Control+k')
   await page.getByPlaceholder('jump to…').fill('halverson')
   await page.keyboard.press('Enter')
@@ -55,6 +56,30 @@ test('resume page renders with education and additional sections', async ({ page
   await expect(page.getByText('Solo Stove')).toBeVisible()
   await expect(page.getByText('Sep 2025 – Dec 2026')).toBeVisible()
   await expect(page.getByText('Sep 2026 – Apr 30, 2027 (expected)')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'over 250 students' })).toBeVisible()
+})
+
+test('Campus Lead entry shows the logo, three highlights and all workshop photos', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const openai = page.getByRole('button', { name: /OpenAI Student Collective/ })
+  await expect(openai.locator('img')).toHaveAttribute('src', '/logos/openai.jpg')
+  await openai.click()
+  const detail = page.getByRole('article')
+  await expect(detail.getByRole('listitem')).toHaveText([
+    /over 250 students.*largest U.S. workshop of the year/,
+    /Led build nights with Leland.*Daentra/,
+    /after interviews.*OpenAI staff and BYU faculty/,
+  ])
+  await expect(detail.getByRole('link', { name: /Daentra/ })).toHaveCount(0)
+  const photos = detail.getByRole('img')
+  await expect(photos).toHaveCount(3)
+  for (const photo of await photos.all()) {
+    await expect(photo).toBeVisible()
+    await expect(photo).not.toHaveJSProperty('naturalWidth', 0)
+  }
+  await page.setViewportSize({ width: 375, height: 812 })
+  await expect.poll(() => detail.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
 })
 
 test('timeline explains its scale and preserves expected dates on mobile', async ({ page }) => {

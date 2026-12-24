@@ -20,6 +20,7 @@ export type Project = {
 
 export type ListSection = {
   heading?: string
+  showOnResume?: boolean
   items: { title?: string; text?: string }[]
 }
 

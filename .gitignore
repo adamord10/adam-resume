@@ -4,3 +4,6 @@ out/
 *.tsbuildinfo
 test-results/
 playwright-report/
+
+# Local manuscripts and their figures, including private revisions.
+/drafts/

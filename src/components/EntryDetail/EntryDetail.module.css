@@ -132,6 +132,15 @@
   max-width: 100%;
 }
 
+@media (max-width: 700px) {
+  /* Stacked portraits align with the landscape photo above them. */
+  .gallery figure:not(:only-child) .mediaImgShort {
+    max-height: none;
+    width: 100%;
+    max-width: 640px;
+  }
+}
+
 .caption {
   font-size: 0.7rem;
   color: var(--gray);
